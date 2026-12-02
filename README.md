@@ -10,6 +10,12 @@ The references supply a visual language, not a fixed inventory or a slideshow. G
 
 The living painting runs autonomously. Seeded strands grow across the canvas, cross other trails, split into branches, curl into coils, and occasionally form a heart. Each new arrangement grows in while the previous one fades. The four deeper palette treatments change automatically, with a slowly shifting painted ground.
 
+## GitHub Pages
+
+The live painting opens at [the project homepage](https://neurocosm.github.io/amheart/). The public project description lives at [About](https://neurocosm.github.io/amheart/about.html).
+
+Pages publishes the root of `main`. After editing the app or `public/about.html`, run `npm run build:pages` and commit the regenerated root `index.html`, `about.html`, `sw.js`, `manifest.webmanifest`, `icons/`, and `pages-assets/` along with the source changes. Vite uses `web/index.html` as its source template.
+
 ## Run locally
 
 Use Node.js 22.18+ in the 22.x line or Node.js 24+.

@@ -1,0 +1,1 @@
+:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#291d25}*{box-sizing:border-box}body{margin:0;overflow:hidden}#view{height:100dvh;position:relative}canvas{width:100%;height:100%;position:absolute;inset:0}

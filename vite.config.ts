@@ -1,11 +1,18 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const staticAssets = ['manifest.webmanifest', 'icons/heart-192.png', 'icons/heart-512.png'];
 
 export default defineConfig({
+  root: 'web',
+  publicDir: '../public',
+  resolve: {
+    alias: { '/src': fileURLToPath(new URL('./src', import.meta.url)) }
+  },
   base: process.env.APP_BASE || '/',
+  build: { outDir: '../dist', emptyOutDir: true },
   plugins: [{
     name: 'living-artwork-offline',
     apply: 'build',
