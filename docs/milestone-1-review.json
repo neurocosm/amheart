@@ -1,0 +1,9 @@
+{
+  "engineVersion": "0.1.0",
+  "seed": 621127,
+  "palette": "radiant-hearts",
+  "motion": "Still",
+  "sceneSeconds": 16,
+  "breathSeconds": 0,
+  "reviewQuery": "?seed=621127&palette=radiant-hearts&motion=still"
+}

@@ -1,6 +1,6 @@
 # Roadmap
 
-All milestones below are planned, not complete. Keep the sequence flexible based on visual review.
+Milestone 1 is implemented and awaiting visual review. Later milestones remain planned.
 
 | Milestone | Deliverable | Review gate |
 | --- | --- | --- |

@@ -11,8 +11,10 @@
         "21"
       ],
       "background": [
-        "#FFE35A",
-        "#FFC13D"
+        "#32152F",
+        "#A64337",
+        "#542457",
+        "#A97229"
       ],
       "primary": [
         "#ED365B",
@@ -39,8 +41,10 @@
         "11"
       ],
       "background": [
-        "#FFF9E9",
-        "#E4F1CF"
+        "#202E39",
+        "#55505E",
+        "#403456",
+        "#526B65"
       ],
       "primary": [
         "#E9A9CC",
@@ -117,6 +121,66 @@
         "#B59DD6",
         "#EAA6C5",
         "#EEDC78"
+      ]
+    },
+    {
+      "id": "turquoise-magenta",
+      "name": "Turquoise & Magenta",
+      "references": [
+        "21",
+        "02"
+      ],
+      "background": [
+        "#25192F",
+        "#803248",
+        "#233651",
+        "#6F4B56"
+      ],
+      "primary": [
+        "#DD266E",
+        "#A72D82",
+        "#F77054"
+      ],
+      "outline": [
+        "#52204C",
+        "#075361"
+      ],
+      "highlight": [
+        "#FFECC5"
+      ],
+      "accent": [
+        "#24BFC3",
+        "#5D4BAE"
+      ]
+    },
+    {
+      "id": "ochre-rust",
+      "name": "Ochre & Rust",
+      "references": [
+        "17",
+        "13"
+      ],
+      "background": [
+        "#291D25",
+        "#853C2F",
+        "#343D35",
+        "#8E6336"
+      ],
+      "primary": [
+        "#9D384B",
+        "#C46350",
+        "#EAA04D"
+      ],
+      "outline": [
+        "#452733",
+        "#244953"
+      ],
+      "highlight": [
+        "#FFE3A3"
+      ],
+      "accent": [
+        "#46A4A0",
+        "#A57C51"
       ]
     }
   ]

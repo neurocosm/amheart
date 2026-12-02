@@ -1,6 +1,6 @@
 # Angela’s Living Artwork
 
-Working title • Project brief v0.1 • December 2, 2026
+Working title • Milestone 1
 
 A browser-based generative artwork inspired by Angela’s paintings: hearts breathe, spirals unfold through depth, trees grow and dissolve, and new forms develop between them. Every scene should feel composed enough to stand as a painting of its own.
 
@@ -8,7 +8,37 @@ The references supply a visual language, not a fixed inventory or a slideshow. G
 
 ## Status
 
-This repository starter contains planning documents, proposed palette data, and selected visual references. It contains no runnable application yet. The working title, attribution wording, and sharing preferences remain open for Tony and Angela to settle. Tony is contacting Angela; this package records no permission outcome.
+The living painting runs autonomously. Seeded strands grow across the canvas, cross other trails, split into branches, curl into coils, and occasionally form a heart. Each new arrangement grows in while the previous one fades. The four deeper palette treatments change automatically, with a slowly shifting painted ground.
+
+## Run locally
+
+Use Node.js 22.18+ in the 22.x line or Node.js 24+.
+
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run preview -- --host 0.0.0.0 --port 3000 --strictPort
+```
+
+Open port 3000 in the browser on the same machine as the preview server. In Codex Cloud, use shared Chrome or an authenticated HTTP preview configured for port 3000. The development server omits service-worker registration.
+
+Open the app and leave it running to see the compositions change. Press Space to pause or resume. The system’s reduced-motion setting holds a still composition. Add `?seed=621127` to reproduce a sequence, or `?seed=621127&motion=still` to hold its opening image.
+
+## Check the production service worker
+
+1. Build and start the production preview above. Open the app on localhost or HTTPS.
+2. In browser DevTools, wait for the service worker to control the page. Set the browser offline and reload. Check that the artwork still animates.
+3. To test a repository subpath, stop the preview and run the commands below. Open `/amheart/` and repeat the offline test.
+
+```sh
+APP_BASE=/amheart/ npm run build
+APP_BASE=/amheart/ npm run preview -- --port 3000 --strictPort
+```
+
+An updated worker waits for existing tabs to close and then activates on the next visit. Three.js presents the Canvas 2D painting as a single textured plane in this milestone. With WebGL 2 unavailable, the procedural painting continues through Canvas 2D. Device performance, native PWA installation, and artistic fidelity still need owner review.
 
 ## Start here
 
@@ -22,11 +52,11 @@ This repository starter contains planning documents, proposed palette data, and 
 
 ## Experience
 
-Artwork fills the available browser viewport and resizes with the window. Maximizing the browser makes it immersive; optional fullscreen is a convenience. There is no native operating-system screensaver requirement. Controls fade during viewing and return through pointer, touch, or keyboard interaction. The app is designed as an installable, offline-capable PWA.
+Artwork fills the available browser viewport and resizes with the window. Maximizing the browser makes it immersive; optional fullscreen is a convenience. There is no native operating-system screensaver requirement. The canvas has no on-screen controls. The app is designed as an installable, offline-capable PWA.
 
-## Proposed implementation
+## Implementation
 
-Vite + TypeScript, semantic HTML/CSS controls, Canvas 2D for procedural brush textures, and Three.js with WebGL 2 for rendering and controlled depth. Use curved paths for editable motifs. Keep scene logic independent of the renderer. Confirm dependency versions when implementation begins; commit a lockfile. See the engine design for tradeoffs and fallback behavior.
+Vite and TypeScript bundle the app locally. The engine separates seeded composition planning, motif curves, timing, palette data, and painting from the interface. See the engine design for later spatial rendering and scene direction.
 
 ## Relationship to Art Engine Lab
 
