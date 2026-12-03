@@ -4,7 +4,7 @@ import { direct } from './director';
 import { blendPalette, palettes } from './palette';
 import { Painting } from './painting';
 import { createRenderer } from './renderer';
-import { ease, reviewTime } from './timing';
+import { reviewTime } from './timing';
 
 const view = document.querySelector<HTMLElement>('#view')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#painting')!;
@@ -14,16 +14,18 @@ const requestedSeed = Number(query.get('seed') ?? crypto.getRandomValues(new Uin
 const paintAt = direct(Number.isSafeInteger(requestedSeed) ? requestedSeed : reviewSeed);
 const fixedPalette = palettes.find(palette => palette.id === query.get('palette'));
 const painting = new Painting();
-let time = reviewTime;
+const stillStart = preference.matches || query.get('motion') === 'still';
+const requestedTime = Number(query.get('at') ?? (stillStart ? 21 : reviewTime));
+let time = Number.isFinite(requestedTime) ? Math.max(0, Math.min(1800, requestedTime)) : reviewTime;
 let paused = false;
 let previousTimestamp = 0;
 let request = 0;
 
 function render() {
   const scene = paintAt(time);
-  const palette = fixedPalette ?? blendPalette(palettes[scene.current.palette],
-    palettes[scene.incoming.palette], ease(0, 1, scene.blend));
-  painting.draw(palette, scene.frames);
+  const palette = fixedPalette ?? blendPalette(palettes[scene.palette],
+    palettes[scene.nextPalette], scene.blend);
+  painting.draw(palette, scene);
   renderer?.present();
 }
 

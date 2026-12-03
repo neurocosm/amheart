@@ -7,18 +7,6 @@ export function heart(t: number, lean: number): Point {
   return [x + y * lean + .04 * Math.sin(3 * a), y * (1 + .12 * x) - .08 * x];
 }
 
-export function spiral(t: number): Point {
-  const a = 1.25 + t * Math.PI * 4.7;
-  const radius = 1.15 * Math.max(0, 1 - t) ** 1.2 + .045;
-  return [.15 + Math.cos(a) * radius, -.08 + Math.sin(a) * radius * .83];
-}
-
-export function gesture(t: number, morph: number, lean: number): Point {
-  const [hx, hy] = heart(t, lean);
-  const [sx, sy] = spiral(t);
-  return [hx + (sx - hx) * morph, hy + (sy - hy) * morph];
-}
-
 // Interpolate through waypoints with shared tangents at each bend.
 export function flowingPath(points: Point[]) {
   return (t: number): Point => {

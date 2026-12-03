@@ -1,4 +1,4 @@
-import { randomFrom } from './composition';
+import { randomFrom } from './composition.ts';
 
 export function canvas2d() {
   const canvas = document.createElement('canvas');

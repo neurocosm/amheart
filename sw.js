@@ -1,8 +1,8 @@
 
 const scope = self.registration.scope;
 const prefix = 'living-artwork:' + scope + ':';
-const cacheName = prefix + "5d131a47451c8738";
-const shell = ["index.html","pages-assets/index-6aHvqVhr.js","pages-assets/index-DHeC8tr-.css","manifest.webmanifest","icons/heart-192.png","icons/heart-512.png"].map(file => new URL(file, scope).href);
+const cacheName = prefix + "29b74216c8cba51d";
+const shell = ["index.html","pages-assets/index-COdE8aI_.js","pages-assets/index-DHeC8tr-.css","manifest.webmanifest","icons/heart-192.png","icons/heart-512.png"].map(file => new URL(file, scope).href);
 const index = new URL('index.html', scope).href;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>

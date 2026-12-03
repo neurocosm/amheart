@@ -1,51 +1,69 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { plan } from '../src/composition.ts';
-import { gesture } from '../src/motif.ts';
-import { frame } from '../src/timing.ts';
-import { direct, sceneInterval, sequence } from '../src/director.ts';
+import { direct } from '../src/director.ts';
+import { heart } from '../src/motif.ts';
+import { bloomCurve, spiralFruit } from '../src/orchard.ts';
 
-test('the seed reproduces the composition within the layout bounds', () => {
-  const baseline = plan(621127);
-  assert.deepEqual(plan(621127), baseline);
-  assert.notDeepEqual(plan(621128), baseline);
-  for (let seed = 0; seed < 1000; seed++) {
-    const { angle, lean, rings } = plan(seed);
-    assert.ok(angle >= -.19 && angle <= .09);
-    assert.ok(lean >= .09 && lean <= .25);
-    assert.equal(rings.length, 7);
-    assert.ok(rings.every(ring => ring.radius >= .015 && ring.radius <= .063));
-  }
-});
-
-test('flow grows a stroke, morphs the curve and then releases it', () => {
-  assert.ok(frame(0, 0, 1).coverage < frame(13, 0, 1).coverage);
-  assert.equal(frame(8, 0, 1).morph, 0);
-  assert.equal(frame(28, 0, 1).morph, 1);
-  assert.equal(frame(20, 0, 0).opacity, 0);
-  for (let i = 0; i <= 100; i++) {
-    assert.ok(gesture(i / 100, .5, .14).every(Number.isFinite));
-  }
-});
-
-test('the director varies motif and palette without recent repeats', () => {
-  const next = sequence(621127);
-  const repeated = sequence(621127);
-  const scenes = Array.from({ length: 60 }, () => next());
-  assert.deepEqual(scenes, Array.from({ length: 60 }, () => repeated()));
-  assert.ok(scenes.slice(0, 4).every(scene => scene.family !== 'heart'));
-  assert.equal(new Set(scenes.map(scene => scene.family)).size, 5);
-  for (let i = 1; i < scenes.length; i++) {
-    assert.ok(!scenes.slice(Math.max(0, i - 3), i).some(scene => scene.family === scenes[i].family));
-    assert.notEqual(scenes[i - 1].palette, scenes[i].palette);
-  }
-});
-
-test('the growing composition carries through the handoff', () => {
+test('a fruit-to-flower event holds recognizable stages in order', () => {
   const paint = direct(621127);
-  const before = paint(sceneInterval - .001);
-  const after = paint(sceneInterval);
-  assert.equal(before.incoming, after.current);
-  assert.ok(Math.abs(before.frames[1].state.coverage - after.frames[0].state.coverage) < .001);
-  assert.equal(after.frames[0].state.opacity, 1);
+  let scene = paint(0);
+  while (scene.event !== 'flower') scene = paint(scene.start + scene.duration);
+  const reveal = scene.start + scene.reveal;
+  assert.equal(paint(reveal).treeOpacity, 1);
+  assert.equal(paint(reveal + 8).focus, 1);
+  assert.equal(paint(reveal + 8).morph, 0);
+  assert.equal(paint(reveal + 17).morph, 1);
+  assert.equal(paint(reveal + 24).stem, 1);
+});
+
+test('the spiral and the heart are endpoints of the same guided stroke', () => {
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100;
+    assert.deepEqual(bloomCurve(t, 0, .06), spiralFruit(t));
+    const endpoint = bloomCurve(t, 1, .06);
+    assert.ok(endpoint.every((value, axis) => Math.abs(value - heart(t, .06)[axis]) < 1e-9));
+    assert.ok(bloomCurve(t, .5, .06).every(Number.isFinite));
+  }
+});
+
+test('seeded history avoids consecutive silhouettes, events and palettes', () => {
+  const paint = direct(42);
+  const duplicate = direct(42);
+  const forms = new Set<string>();
+  const events = new Set<string>();
+  let scene = paint(0);
+  for (let i = 0; i < 30; i++) {
+    forms.add(scene.form);
+    events.add(scene.event);
+    const copy = duplicate(scene.start);
+    assert.equal(copy.sceneSeed, scene.sceneSeed);
+    assert.equal(copy.featured, scene.featured);
+    assert.deepEqual(copy.tree.anchors, scene.tree.anchors);
+    const next = paint(scene.start + scene.duration);
+    assert.notEqual(next.form, scene.form);
+    assert.notEqual(next.event, scene.event);
+    assert.notEqual(next.palette, scene.palette);
+    assert.notEqual(next.sceneSeed, scene.sceneSeed);
+    assert.ok(scene.tree.anchors[scene.featured]);
+    scene = next;
+  }
+  assert.equal(forms.size, 3);
+  assert.equal(events.size, 3);
+  assert.equal(paint(0).sceneSeed, duplicate(0).sceneSeed);
+});
+
+test('tree silhouettes vary in height, balance and branch structure', () => {
+  const paint = direct(42);
+  const treeByForm = new Map<string, ReturnType<typeof paint>['tree']>();
+  let scene = paint(0);
+  while (treeByForm.size < 3) {
+    treeByForm.set(scene.form, scene.tree);
+    scene = paint(scene.start + scene.duration);
+  }
+  const spreading = treeByForm.get('spreading')!;
+  const forked = treeByForm.get('forked')!;
+  const windswept = treeByForm.get('windswept')!;
+  assert.ok(spreading.branches[0].curve(1)[1] > forked.branches[0].curve(1)[1]);
+  assert.ok(spreading.anchors.length > forked.anchors.length);
+  assert.ok(windswept.anchors.filter(([x]) => x > 0).length >= 3);
 });
