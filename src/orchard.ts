@@ -26,10 +26,10 @@ export function paintOrchard(ctx: CanvasRenderingContext2D, scene: Scene, palett
   const { age, actionAge, focus, opacity, sceneSeed, treeOpacity } = scene;
   const { primary, accent, highlight, outline } = palette;
   const treeLight = accent[0];
-  const paint = (curve: Curve, width: number, colors: [string, string], id: number, growth: number, alpha = 1) => {
-    brush(ctx, curve, width * 1.35, outline[0], alpha * opacity, sceneSeed + id, growth);
-    brush(ctx, curve, width, colors[0], alpha * opacity, sceneSeed + id + 1, growth);
-    brush(ctx, curve, width * .32, colors[1], alpha * opacity * .88, sceneSeed + id + 2, growth);
+  const paint = (curve: Curve, width: number, colors: [string, string], id: number, growth: number, alpha = 1, woody = false) => {
+    brush(ctx, curve, width * 1.35, outline[0], alpha * opacity, sceneSeed + id, growth, woody);
+    brush(ctx, curve, width, colors[0], alpha * opacity, sceneSeed + id + 1, growth, woody);
+    brush(ctx, curve, width * .32, colors[1], alpha * opacity * .88, sceneSeed + id + 2, growth, woody);
   };
   const leaf = (x: number, y: number, angle: number, scale: number, growth: number, id: number, alpha: number) => {
     if (growth <= 0 || alpha <= 0) return;
@@ -57,8 +57,26 @@ export function paintOrchard(ctx: CanvasRenderingContext2D, scene: Scene, palett
   };
 
   if (treeOpacity > 0) {
+    const bark: [string, string] = scene.form === 'birch'
+      ? [highlight[0], accent[0]]
+      : [outline[1], treeLight];
     scene.tree.branches.forEach(({ curve, start, duration, width }, i) =>
-      paint(curve, width, [outline[1], treeLight], 5 + i * 3, ease(start, start + duration, age), treeOpacity));
+      paint(curve, width, bark, 5 + i * 3, ease(start, start + duration, age), treeOpacity, true));
+    scene.tree.foliage.forEach(({ point: [x, y], angle, size, start }, i) => {
+      const extent = size * ease(start, start + 3, age);
+      if (!extent) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = i % 4 ? accent[0] : highlight[0];
+      ctx.globalAlpha = treeOpacity * opacity * (i % 4 ? .47 : .27);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-extent * .54, -extent * .69, 0, -extent * 1.7);
+      ctx.quadraticCurveTo(extent * .62, -extent * .75, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    });
     scene.tree.leaves.forEach(({ point: [x, y], angle, size, start }, i) =>
       leaf(x, y, angle, size, ease(start, start + 4, age), 60 + i * 3, treeOpacity));
   }

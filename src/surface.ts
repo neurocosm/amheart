@@ -27,7 +27,7 @@ type Point = [number, number];
 export type Curve = (t: number) => Point;
 
 export function brush(ctx: CanvasRenderingContext2D, curve: Curve, width: number,
-  color: string, opacity: number, seed: number, coverage = 1) {
+  color: string, opacity: number, seed: number, coverage = 1, woody = false) {
   const count = Math.ceil(112 * coverage);
   if (!count || opacity < .001) return;
   const points = Array.from({ length: count + 1 }, (_, i) => {
@@ -35,7 +35,8 @@ export function brush(ctx: CanvasRenderingContext2D, curve: Curve, width: number
     const [x, y] = curve(t);
     const [nx, ny] = curve(t + .001);
     const length = Math.hypot(nx - x, ny - y) || 1;
-    const taper = Math.min(1, .08 + Math.sin(Math.PI * i / count) ** .65 * 1.2);
+    const taper = woody ? Math.max(.045, (1 - t) ** .71 * Math.min(1, (1 - i / count) * 8))
+      : Math.min(1, .08 + Math.sin(Math.PI * i / count) ** .65 * 1.2);
     return { x, y, dx: (y - ny) / length, dy: (nx - x) / length, taper };
   });
   const random = randomFrom(seed);

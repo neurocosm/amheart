@@ -8,7 +8,7 @@ The references supply a visual language, not a fixed inventory or a slideshow. G
 
 ## Status
 
-The living painting grows trees with spreading, forked, and windswept silhouettes. Their branches carry heart-shaped leaves and spiral fruit. A fruit can become a heart flower, a leaf can bloom on the branch, or the tree can ripen and fade. The seeded director favors arrangements that differ from recent scenes.
+The living painting grows trees with spreading, forked, and windswept silhouettes, plus willow, live oak, birch, and old apple forms. Their branches carry heart-shaped leaves and spiral fruit. A fruit can become a heart flower, a leaf can bloom on the branch, or the tree can ripen and fade. The seeded director favors arrangements that differ from recent scenes.
 
 ## GitHub Pages
 
@@ -31,7 +31,7 @@ npm run preview -- --host 0.0.0.0 --port 3000 --strictPort
 
 Open port 3000 in the browser on the same machine as the preview server. In Codex Cloud, use shared Chrome or an authenticated HTTP preview configured for port 3000. The development server omits service-worker registration.
 
-Open the app and leave it running to see the compositions change. Press Space to pause or resume. The system’s reduced-motion setting holds a still composition. Add `?seed=621127` to reproduce a sequence, or `?seed=621127&motion=still` to hold the tree in full leaf. Use `?seed=42&motion=still&at=21`, `&at=74`, and `&at=111` to compare three successive trees in that sequence.
+Open the app and leave it running to see the compositions change. Press Space to pause or resume. The system’s reduced-motion setting holds a still composition. Add `?seed=621127` to reproduce a sequence, or `?seed=621127&motion=still` to hold the tree in full leaf. For a fixed preview with seed 42, use `?seed=42&motion=still&at=97` for apple, `at=190` for birch, `at=322` for live oak, or `at=415` for willow.
 
 ## Check the production service worker
 

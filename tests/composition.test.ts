@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { direct } from '../src/director.ts';
+import { growTree, silhouettes } from '../src/tree.ts';
+import { randomFrom } from '../src/composition.ts';
 import { heart } from '../src/motif.ts';
 import { bloomCurve, spiralFruit } from '../src/orchard.ts';
 
@@ -32,7 +34,7 @@ test('seeded history avoids consecutive silhouettes, events and palettes', () =>
   const forms = new Set<string>();
   const events = new Set<string>();
   let scene = paint(0);
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 60; i++) {
     forms.add(scene.form);
     events.add(scene.event);
     const copy = duplicate(scene.start);
@@ -47,7 +49,7 @@ test('seeded history avoids consecutive silhouettes, events and palettes', () =>
     assert.ok(scene.tree.anchors[scene.featured]);
     scene = next;
   }
-  assert.equal(forms.size, 3);
+  assert.equal(forms.size, silhouettes.length);
   assert.equal(events.size, 3);
   assert.equal(paint(0).sceneSeed, duplicate(0).sceneSeed);
 });
@@ -56,7 +58,7 @@ test('tree silhouettes vary in height, balance and branch structure', () => {
   const paint = direct(42);
   const treeByForm = new Map<string, ReturnType<typeof paint>['tree']>();
   let scene = paint(0);
-  while (treeByForm.size < 3) {
+  while (!treeByForm.has('spreading') || !treeByForm.has('forked') || !treeByForm.has('windswept')) {
     treeByForm.set(scene.form, scene.tree);
     scene = paint(scene.start + scene.duration);
   }
@@ -66,4 +68,17 @@ test('tree silhouettes vary in height, balance and branch structure', () => {
   assert.ok(spreading.branches[0].curve(1)[1] > forked.branches[0].curve(1)[1]);
   assert.ok(spreading.anchors.length > forked.anchors.length);
   assert.ok(windswept.anchors.filter(([x]) => x > 0).length >= 3);
+});
+
+test('botanical forms keep their characteristic trunk and canopy structure', () => {
+  const oak = growTree('live-oak', randomFrom(31));
+  const birch = growTree('birch', randomFrom(31));
+  const willow = growTree('willow', randomFrom(31));
+  const apple = growTree('old-apple', randomFrom(31));
+  assert.ok(oak.branches[0].width > apple.branches[0].width);
+  assert.ok(birch.branches[0].curve(1)[1] < oak.branches[0].curve(1)[1]);
+  assert.equal(birch.branches.filter(branch => branch.width >= .07 && branch.curve(0)[1] === birch.branches[0].curve(0)[1]).length, 3);
+  assert.ok(willow.branches.filter(branch => branch.curve(1)[1] - branch.curve(0)[1] > .3).length >= 12);
+  assert.ok(willow.leaves.some(leaf => leaf.angle > Math.PI / 2));
+  assert.ok(apple.anchors.every(point => point.every(Number.isFinite)));
 });
